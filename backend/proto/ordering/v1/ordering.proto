@@ -1,0 +1,60 @@
+syntax = "proto3";
+package shop.ordering.v1;
+option go_package = "musicshop/proto/ordering/v1;orderingv1";
+
+message Empty {}
+message CartItem {
+  string product_id = 1;
+  string name = 2;
+  int64 quantity = 3;
+  int64 price_minor = 4;
+  int64 available = 5;
+}
+message Cart {
+  int64 version = 1;
+  repeated CartItem items = 2;
+  int64 total_minor = 3;
+  string currency = 4;
+}
+message ChangeCartRequest {
+  string product_id = 1;
+  int64 quantity = 2;
+  string operation = 3;
+}
+message CheckoutRequest {
+  string idempotency_key = 1;
+  int64 cart_version = 2;
+}
+message OrderID {
+  string id = 1;
+}
+message OrderItem {
+  string product_id = 1;
+  string name = 2;
+  int64 quantity = 3;
+  int64 price_minor = 4;
+}
+message Order {
+  string id = 1;
+  string user_id = 2;
+  repeated OrderItem items = 3;
+  int64 total_minor = 4;
+  string currency = 5;
+  string status = 6;
+  string payment_id = 7;
+  string confirmation_url = 8;
+  string payment_phase = 9;
+  int64 created_at = 10;
+  string payment_message = 11;
+}
+message Orders {
+  repeated Order items = 1;
+}
+service Ordering {
+  rpc GetCart(Empty) returns (Cart);
+  rpc ChangeCart(ChangeCartRequest) returns (Cart);
+  rpc Checkout(CheckoutRequest) returns (Order);
+  rpc GetOrder(OrderID) returns (Order);
+  rpc ListOrders(Empty) returns (Orders);
+  rpc StartPayment(OrderID) returns (Order);
+}

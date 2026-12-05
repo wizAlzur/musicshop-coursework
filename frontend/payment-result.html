@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Статус оплаты | Тон и Ритм</title>
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body class="page page--payment-result">
+    <div class="page__shell">
+      <header class="header" data-shell="header"></header>
+
+      <main class="page__main">
+        <section class="payment-result payment-result--pending" data-payment-root>
+          <div class="container payment-result__wrap">
+            <p class="section-label">Оплата</p>
+            <h1 class="section-title" data-payment-title>Проверяем статус платежа</h1>
+            <p class="section-text" data-payment-message>
+              Проверяем состояние заказа.
+            </p>
+            <p class="payment-result__badge order-card__status order-card__status--pending" data-payment-badge>
+              Статус уточняется
+            </p>
+            <dl class="payment-result__meta" data-payment-meta hidden></dl>
+            <div class="status-banner status-banner--accent" data-page-status role="status">
+              Получаем актуальные данные по заказу...
+            </div>
+            <div class="payment-result__actions">
+              <button class="button button--primary" type="button" data-payment-action hidden>Перейти к оплате</button>
+              <button class="button button--ghost" type="button" data-payment-refresh>Обновить статус</button>
+              <a class="button button--ghost" data-payment-primary href="./orders.html">К заказам</a>
+              <a class="button button--ghost" data-payment-secondary href="./catalog.html">В каталог</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer" data-shell="footer"></footer>
+    </div>
+
+    <div class="toast-stack" data-toast-root aria-live="polite"></div>
+    <script type="module" src="./src/js/pages/payment-result.js"></script>
+  </body>
+</html>

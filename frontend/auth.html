@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вход и регистрация | Тон и Ритм</title>
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body class="page page--auth">
+    <div class="page__shell">
+      <header class="header" data-shell="header"></header>
+
+      <main class="page__main">
+        <section class="auth">
+          <div class="container auth__layout">
+            <div class="auth__intro">
+              <p class="section-label">Аккаунт</p>
+              <h1 class="section-title">Вход и регистрация пользователя</h1>
+              <p class="section-text">
+                Войдите, чтобы сохранять корзину, оформлять заказы и отслеживать оплату.
+              </p>
+
+              <div class="auth__summary">
+                <p class="auth__summary-label">Что дает аккаунт</p>
+                <ul class="feature-list">
+                  <li class="feature-list__item">Защищенный доступ к корзине и истории заказов</li>
+                  <li class="feature-list__item">Автоматический возврат на нужную страницу после входа</li>
+                  <li class="feature-list__item">Быстрое оформление заказа и переход к оплате</li>
+                </ul>
+              </div>
+            </div>
+
+            <section class="auth-card">
+              <div class="auth-tabs" data-auth-tabs>
+                <button class="auth-tabs__button auth-tabs__button--active" data-auth-mode="login" type="button">
+                  Вход
+                </button>
+                <button class="auth-tabs__button" data-auth-mode="register" type="button">
+                  Регистрация
+                </button>
+              </div>
+
+              <div class="status-banner" data-page-status role="status">
+                Войдите в аккаунт, чтобы управлять корзиной и оформлять заказы.
+              </div>
+
+              <p class="auth-form__redirect" data-auth-redirect>
+                После входа откроем нужную страницу.
+              </p>
+
+              <form class="auth-form" data-auth-form novalidate>
+                <label class="form-field" hidden>
+                  <span class="form-field__label">Имя</span>
+                  <input class="form-field__input" data-auth-name name="name" autocomplete="name" maxlength="100" />
+                </label>
+                <label class="form-field">
+                  <span class="form-field__label">Email</span>
+                  <input
+                    class="form-field__input"
+                    data-auth-email
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                    inputmode="email"
+                    required
+                  />
+                  <span class="form-field__error" data-field-error-for="email"></span>
+                </label>
+
+                <label class="form-field">
+                  <span class="form-field__label">Пароль</span>
+                  <div class="form-field__control">
+                    <input
+                      class="form-field__input"
+                      data-auth-password
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      placeholder="Введите пароль"
+                      required
+                    />
+                    <button
+                      class="form-field__toggle"
+                      type="button"
+                      data-password-toggle="[data-auth-password]"
+                      aria-pressed="false"
+                    >
+                      Показать
+                    </button>
+                  </div>
+                  <span class="form-field__error" data-field-error-for="password"></span>
+                </label>
+
+                <label class="form-field" data-auth-confirm-group hidden>
+                  <span class="form-field__label">Повторите пароль</span>
+                  <div class="form-field__control">
+                    <input
+                      class="form-field__input"
+                      data-auth-confirm
+                      name="confirm_password"
+                      type="password"
+                      autocomplete="new-password"
+                      placeholder="Повторите пароль"
+                    />
+                    <button
+                      class="form-field__toggle"
+                      type="button"
+                      data-password-toggle="[data-auth-confirm]"
+                      aria-pressed="false"
+                    >
+                      Показать
+                    </button>
+                  </div>
+                  <span class="form-field__error" data-field-error-for="confirm"></span>
+                </label>
+
+                <p class="auth-form__hint" data-auth-hint>
+                  Используйте email и пароль, которые уже зарегистрированы в системе.
+                </p>
+
+                <p class="auth-form__feedback" data-auth-feedback role="alert" hidden></p>
+
+                <button class="button button--primary button--wide" type="submit" data-auth-submit>
+                  Войти
+                </button>
+              </form>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer" data-shell="footer"></footer>
+    </div>
+
+    <div class="toast-stack" data-toast-root aria-live="polite"></div>
+    <script type="module" src="./src/js/pages/auth.js"></script>
+  </body>
+</html>

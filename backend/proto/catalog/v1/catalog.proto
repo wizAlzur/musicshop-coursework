@@ -1,0 +1,60 @@
+syntax = "proto3";
+package shop.catalog.v1;
+option go_package = "musicshop/proto/catalog/v1;catalogv1";
+
+message Product {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string image_url = 4;
+  int64 price_minor = 5;
+  string currency = 6;
+  int64 stock = 7;
+  int64 reserved = 8;
+  int64 available = 9;
+  int64 version = 10;
+}
+message ProductID {
+  string id = 1;
+}
+message ProductIDs {
+  repeated string ids = 1;
+}
+message Products {
+  repeated Product items = 1;
+  int64 total = 2;
+}
+message ListProductsRequest {
+  string query = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message UpdateProductRequest {
+  Product product = 1;
+  int64 expected_version = 2;
+}
+message Quantity {
+  string product_id = 1;
+  int64 quantity = 2;
+}
+message ReserveRequest {
+  string order_id = 1;
+  repeated Quantity items = 2;
+}
+message ReservationID {
+  string order_id = 1;
+}
+message Reservation {
+  string order_id = 1;
+  string status = 2;
+}
+service Catalog {
+  rpc ListProducts(ListProductsRequest) returns (Products);
+  rpc GetProduct(ProductID) returns (Product);
+  rpc GetProducts(ProductIDs) returns (Products);
+  rpc CreateProduct(Product) returns (Product);
+  rpc UpdateProduct(UpdateProductRequest) returns (Product);
+  rpc Reserve(ReserveRequest) returns (Reservation);
+  rpc Confirm(ReservationID) returns (Reservation);
+  rpc Release(ReservationID) returns (Reservation);
+}

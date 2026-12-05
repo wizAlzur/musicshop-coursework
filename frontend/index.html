@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Тон и Ритм</title>
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body class="page page--home">
+    <div class="page__shell">
+      <header class="header" data-shell="header"></header>
+
+      <main class="page__main">
+        <section class="hero">
+          <div class="container hero__layout">
+            <div class="hero__content">
+              <p class="hero__eyebrow">Магазин музыкальных инструментов</p>
+              <h1 class="hero__title">Инструменты для вашего звучания</h1>
+              <p class="hero__text">
+                Гитары, клавишные и аксессуары для репетиций, записи и выступлений. Выбирайте инструменты по описанию и наличию.
+              </p>
+              <div class="hero__actions">
+                <a class="button button--primary" href="./catalog.html">Смотреть каталог</a>
+                <a class="button button--ghost" data-home-secondary-action href="./auth.html">Войти в аккаунт</a>
+              </div>
+
+            </div>
+
+            <div class="hero__panel">
+              <div class="status-banner status-banner--accent" data-page-status role="status">
+                Откройте каталог, чтобы выбрать инструмент.
+              </div>
+
+              <div class="hero__stack">
+                <article class="hero__card">
+                  <p class="hero__card-label">Покупка онлайн</p>
+                  <ul class="feature-list">
+                    <li class="feature-list__item">Поиск по наименованию и описанию</li>
+                    <li class="feature-list__item">Информация о доступности товаров</li>
+                    <li class="feature-list__item">Корзина с актуальной стоимостью</li>
+                    <li class="feature-list__item">Состав и статус покупки в истории заказов</li>
+                  </ul>
+                </article>
+
+
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer" data-shell="footer"></footer>
+    </div>
+
+    <div class="toast-stack" data-toast-root aria-live="polite"></div>
+    <script type="module" src="./src/js/pages/home.js"></script>
+  </body>
+</html>

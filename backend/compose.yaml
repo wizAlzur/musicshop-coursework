@@ -1,0 +1,141 @@
+name: musicshop
+x-app: &app
+  restart: unless-stopped
+  init: true
+  networks: [app, data]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp]
+  depends_on:
+    postgres: {condition: service_healthy}
+
+services:
+  postgres:
+    build: {context: ./deploy/postgres}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shop_root
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make setup}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?run make setup}
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:?run make setup}
+      ORDERING_DB_PASSWORD: ${ORDERING_DB_PASSWORD:?run make setup}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?run make setup}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U shop_root -d postgres']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  identity:
+    <<: *app
+    build: {context: ., args: {SERVICE: identity}}
+    environment:
+      LISTEN_ADDR: :50051
+      DATABASE_URL: postgres://shop_identity:${IDENTITY_DB_PASSWORD}@postgres:5432/identity?sslmode=disable
+      GATEWAY_RPC_KEY: ${GATEWAY_RPC_KEY:?run make setup}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:?run make setup}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?run make setup}
+    healthcheck:
+      test: [CMD, /healthprobe, -grpc, '127.0.0.1:50051']
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  catalog:
+    <<: *app
+    build: {context: ., args: {SERVICE: catalog}}
+    environment:
+      LISTEN_ADDR: :50052
+      DATABASE_URL: postgres://shop_catalog:${CATALOG_DB_PASSWORD}@postgres:5432/catalog?sslmode=disable
+      GATEWAY_RPC_KEY: ${GATEWAY_RPC_KEY}
+      ORDERING_RPC_KEY: ${ORDERING_RPC_KEY:?run make setup}
+    healthcheck:
+      test: [CMD, /healthprobe, -grpc, '127.0.0.1:50052']
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  payment:
+    <<: *app
+    build: {context: ., args: {SERVICE: payment}}
+    environment:
+      LISTEN_ADDR: :50054
+      DATABASE_URL: postgres://shop_payment:${PAYMENT_DB_PASSWORD}@postgres:5432/payment?sslmode=disable
+      ORDERING_RPC_KEY: ${ORDERING_RPC_KEY}
+      YOOKASSA_API_URL: https://api.yookassa.ru/v3
+      YOOKASSA_SHOP_ID: ${YOOKASSA_SHOP_ID:?configure a test shop}
+      YOOKASSA_SECRET_KEY: ${YOOKASSA_SECRET_KEY:?configure a test key}
+      PAYMENT_RETURN_URL: ${COMPOSE_PAYMENT_RETURN_URL:-https://localhost:18443/api/payment-return}
+      REQUIRE_TEST_PAYMENTS: 'true'
+    healthcheck:
+      test: [CMD, /healthprobe, -grpc, '127.0.0.1:50054']
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  ordering:
+    <<: *app
+    build: {context: ., args: {SERVICE: ordering}}
+    depends_on:
+      postgres: {condition: service_healthy}
+      catalog: {condition: service_healthy}
+      payment: {condition: service_healthy}
+    environment:
+      LISTEN_ADDR: :50053
+      DATABASE_URL: postgres://shop_ordering:${ORDERING_DB_PASSWORD}@postgres:5432/ordering?sslmode=disable
+      GATEWAY_RPC_KEY: ${GATEWAY_RPC_KEY}
+      ORDERING_RPC_KEY: ${ORDERING_RPC_KEY}
+      CATALOG_ADDR: catalog:50052
+      PAYMENT_ADDR: payment:50054
+      PAYMENT_POLL_INTERVAL: 2s
+    healthcheck:
+      test: [CMD, /healthprobe, -grpc, '127.0.0.1:50053']
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  gateway:
+    build:
+      context: .
+      target: gateway
+      args: {SERVICE: gateway}
+      additional_contexts:
+        web_client: ../frontend
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    ports: ['127.0.0.1:18443:8443']
+    networks: [app]
+    depends_on:
+      identity: {condition: service_healthy}
+      catalog: {condition: service_healthy}
+      ordering: {condition: service_healthy}
+    environment:
+      LISTEN_ADDR: :8443
+      GATEWAY_RPC_KEY: ${GATEWAY_RPC_KEY}
+      IDENTITY_ADDR: identity:50051
+      CATALOG_ADDR: catalog:50052
+      ORDERING_ADDR: ordering:50053
+      TLS_CERT_FILE: /certs/localhost.crt
+      TLS_KEY_FILE: /certs/localhost.key
+    volumes:
+      - ./.local/certs/localhost.crt:/certs/localhost.crt:ro
+      - ./.local/certs/localhost.key:/certs/localhost.key:ro
+    healthcheck:
+      test: [CMD, /healthprobe, -url, 'https://localhost:8443/ready', -ca, /certs/localhost.crt]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+networks:
+  app: {driver: bridge}
+  data: {driver: bridge, internal: true}
+volumes:
+  postgres_data:

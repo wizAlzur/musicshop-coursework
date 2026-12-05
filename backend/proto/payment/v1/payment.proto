@@ -1,0 +1,25 @@
+syntax = "proto3";
+package shop.payment.v1;
+option go_package = "musicshop/proto/payment/v1;paymentv1";
+
+message EnsurePaymentRequest {
+  string order_id = 1;
+  int64 amount_minor = 2;
+  string currency = 3;
+}
+message PaymentOrderID {
+  string order_id = 1;
+}
+message Payment {
+  string id = 1;
+  string order_id = 2;
+  int64 amount_minor = 3;
+  string currency = 4;
+  string status = 5;
+  string confirmation_url = 6;
+  string provider_id = 7;
+}
+service Payments {
+  rpc EnsurePayment(EnsurePaymentRequest) returns (Payment);
+  rpc GetPayment(PaymentOrderID) returns (Payment);
+}

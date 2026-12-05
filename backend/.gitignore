@@ -1,0 +1,6 @@
+.local/
+.tools/
+bin/
+.env
+*.log
+coverage.out

@@ -1,0 +1,27 @@
+# Local configuration and generated credentials
+**/.env
+**/.env.*
+!**/.env.example
+**/.local/
+**/.tools/
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+
+# Dependencies and build output
+**/node_modules/
+**/dist/
+**/bin/
+**/__pycache__/
+*.py[cod]
+*.log
+coverage.out
+*.dump
+*.sql.gz
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
